@@ -41,6 +41,8 @@ cd android
 
 La APK se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
+La WebView implementa el selector nativo de documentos de Android para los campos `input type="file"`. Los PDF se eligen mediante `ACTION_OPEN_DOCUMENT`, por lo que la aplicación no solicita permisos generales de almacenamiento.
+
 El workflow **Build Android APK** ejecuta la misma compilación cuando cambia la carpeta `android/` y deja la APK como artefacto descargable en GitHub Actions. El workflow también se puede ejecutar manualmente.
 
 ### Firmado privado estable

@@ -13,6 +13,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -26,10 +28,12 @@ import android.widget.Toast;
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://danieta.com/";
     private static final String ALLOWED_DOMAIN = "danieta.com";
+    private static final int FILE_CHOOSER_REQUEST = 1001;
 
     private WebView webView;
     private ProgressBar progressBar;
     private View errorView;
+    private ValueCallback<Uri[]> pendingFileChooser;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -126,7 +130,7 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
+        settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
@@ -139,6 +143,7 @@ public final class MainActivity extends Activity {
         boolean isDebuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(isDebuggable);
         webView.setWebViewClient(new DanietaWebViewClient());
+        webView.setWebChromeClient(new DanietaWebChromeClient());
     }
 
     private boolean isInternal(Uri uri) {
@@ -160,6 +165,19 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            ValueCallback<Uri[]> callback = pendingFileChooser;
+            pendingFileChooser = null;
+            if (callback != null) {
+                callback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
         webView.saveState(outState);
         super.onSaveInstanceState(outState);
@@ -176,9 +194,14 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (pendingFileChooser != null) {
+            pendingFileChooser.onReceiveValue(null);
+            pendingFileChooser = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.setWebViewClient(null);
+            webView.setWebChromeClient(null);
             webView.destroy();
         }
         super.onDestroy();
@@ -186,6 +209,60 @@ public final class MainActivity extends Activity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void openFileChooser(
+            ValueCallback<Uri[]> callback,
+            WebChromeClient.FileChooserParams params
+    ) {
+        if (pendingFileChooser != null) {
+            pendingFileChooser.onReceiveValue(null);
+        }
+        pendingFileChooser = callback;
+
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        String[] acceptedTypes = params.getAcceptTypes();
+        String mimeType = "application/pdf";
+        if (acceptedTypes != null) {
+            for (String acceptedType : acceptedTypes) {
+                if (acceptedType == null) {
+                    continue;
+                }
+                for (String candidate : acceptedType.split(",")) {
+                    String normalizedType = candidate.trim();
+                    if (normalizedType.contains("/")) {
+                        mimeType = normalizedType;
+                        break;
+                    }
+                }
+            }
+        }
+        intent.setType(mimeType);
+        intent.putExtra(
+                Intent.EXTRA_ALLOW_MULTIPLE,
+                params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+        );
+
+        try {
+            startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+        } catch (ActivityNotFoundException error) {
+            pendingFileChooser.onReceiveValue(null);
+            pendingFileChooser = null;
+            Toast.makeText(this, R.string.file_picker_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private final class DanietaWebChromeClient extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(
+                WebView view,
+                ValueCallback<Uri[]> filePathCallback,
+                FileChooserParams fileChooserParams
+        ) {
+            openFileChooser(filePathCallback, fileChooserParams);
+            return true;
+        }
     }
 
     private final class DanietaWebViewClient extends WebViewClient {
