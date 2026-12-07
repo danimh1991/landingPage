@@ -265,6 +265,18 @@
         border-color: rgba(177, 95, 70, 0.2);
       }
 
+      .app-card--payroll {
+        --card-ink: #17314a;
+        --card-muted: #637587;
+        --card-accent: #3d6f9e;
+        background:
+          linear-gradient(rgba(61, 111, 158, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(61, 111, 158, 0.045) 1px, transparent 1px),
+          linear-gradient(145deg, #f8fbff 0%, #dce8f3 100%);
+        background-size: 25px 25px, 25px 25px, auto;
+        border-color: rgba(61, 111, 158, 0.2);
+      }
+
       .app-card--invoices::after {
         content: "";
         width: 180px;
@@ -276,6 +288,20 @@
         border-radius: 50%;
         background: rgba(224, 183, 125, 0.14);
         box-shadow: 0 0 0 2px rgba(177, 95, 70, 0.1);
+        z-index: -1;
+      }
+
+      .app-card--payroll::after {
+        content: "";
+        width: 184px;
+        height: 184px;
+        position: absolute;
+        right: -44px;
+        top: -50px;
+        border: 24px solid rgba(255, 255, 255, 0.56);
+        border-radius: 50%;
+        background: rgba(111, 168, 205, 0.14);
+        box-shadow: 0 0 0 2px rgba(61, 111, 158, 0.1);
         z-index: -1;
       }
 
@@ -323,6 +349,10 @@
         border-color: rgba(177, 95, 70, 0.46);
       }
 
+      .app-card--payroll:hover {
+        border-color: rgba(61, 111, 158, 0.46);
+      }
+
       .app-card:focus-visible {
         outline: 3px solid var(--otter);
         outline-offset: 4px;
@@ -367,6 +397,11 @@
       .app-card--invoices .app-icon {
         background: var(--card-accent);
         box-shadow: 0 10px 28px rgba(177, 95, 70, 0.2);
+      }
+
+      .app-card--payroll .app-icon {
+        background: var(--card-accent);
+        box-shadow: 0 10px 28px rgba(61, 111, 158, 0.2);
       }
 
       .app-icon svg {
@@ -551,6 +586,27 @@
       }
 
       .invoice-motif svg {
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+
+      .payroll-motif {
+        width: 138px;
+        height: 92px;
+        position: absolute;
+        right: 27px;
+        top: 69px;
+        color: var(--card-accent);
+        opacity: 0.48;
+        transform: rotate(-2deg);
+      }
+
+      .payroll-motif svg {
         width: 100%;
         height: 100%;
         fill: none;
@@ -846,6 +902,34 @@
                 <span class="app-title">Facturas</span>
               </span>
               <span class="app-description">Las facturas de casa, ordenadas y siempre a mano.</span>
+            </span>
+          </a>
+
+          <a class="app-card app-card--payroll" href="/nominas">
+            <span class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 3h12v18H6Z" />
+                <path d="M9 8h6" />
+                <path d="M9 12h2" />
+                <path d="M9 16h6" />
+                <path d="M14 11.5c-1.3 0-2 .7-2 1.5s.7 1.5 2 1.5 2 .7 2 1.5-.7 1.5-2 1.5" />
+              </svg>
+            </span>
+            <span class="payroll-motif" aria-hidden="true">
+              <svg viewBox="0 0 138 92">
+                <path d="M22 8h72l20 20v56H22Z" fill="currentColor" opacity=".08" />
+                <path d="M94 8v20h20" />
+                <path d="M38 38h38M38 50h26M38 65h56" />
+                <circle cx="94" cy="50" r="13" fill="currentColor" opacity=".1" />
+                <path d="M98 44c-2-2-8-1-8 3 0 5 9 2 9 7 0 4-6 5-9 2M94 41v18" />
+              </svg>
+            </span>
+            <span class="app-copy">
+              <span class="app-kicker">Consulta · Revisa · Organiza</span>
+              <span class="app-title-row">
+                <span class="app-title">Nóminas</span>
+              </span>
+              <span class="app-description">Tus nóminas, organizadas y siempre disponibles.</span>
             </span>
           </a>
         </nav>
